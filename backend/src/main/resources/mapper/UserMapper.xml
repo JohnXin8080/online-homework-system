@@ -1,0 +1,122 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.jxust.onlinehw.mapper.UserMapper">
+
+    <sql id="baseColumns">
+        u.id, u.username, u.real_name, u.role, u.user_no, u.gender, u.clazz_id,
+        u.email, u.phone, u.status, u.created_at,
+        c.class_name AS clazzName, m.major_name AS majorName
+    </sql>
+
+    <select id="findByUsername" resultType="com.jxust.onlinehw.entity.User">
+        SELECT id, username, password, real_name, role, user_no, gender, clazz_id,
+               email, phone, status, created_at
+        FROM sys_user
+        WHERE username = #{username}
+        LIMIT 1
+    </select>
+
+    <select id="findById" resultType="com.jxust.onlinehw.entity.User">
+        SELECT <include refid="baseColumns"/>
+        FROM sys_user u
+        LEFT JOIN clazz c ON c.id = u.clazz_id
+        LEFT JOIN major m ON m.id = c.major_id
+        WHERE u.id = #{id}
+    </select>
+
+    <select id="selectList" resultType="com.jxust.onlinehw.entity.User">
+        SELECT <include refid="baseColumns"/>
+        FROM sys_user u
+        LEFT JOIN clazz c ON c.id = u.clazz_id
+        LEFT JOIN major m ON m.id = c.major_id
+        <where>
+            <if test="role != null and role != ''">
+                AND u.role = #{role}
+            </if>
+            <if test="keyword != null and keyword != ''">
+                AND (u.real_name LIKE CONCAT('%', #{keyword}, '%')
+                OR u.username LIKE CONCAT('%', #{keyword}, '%')
+                OR u.user_no LIKE CONCAT('%', #{keyword}, '%'))
+            </if>
+            <if test="clazzId != null">
+                AND u.clazz_id = #{clazzId}
+            </if>
+            <if test="majorId != null">
+                AND c.major_id = #{majorId}
+            </if>
+        </where>
+        ORDER BY u.role ASC, u.user_no ASC
+        LIMIT #{offset}, #{size}
+    </select>
+
+    <select id="countList" resultType="long">
+        SELECT COUNT(1)
+        FROM sys_user u
+        LEFT JOIN clazz c ON c.id = u.clazz_id
+        <where>
+            <if test="role != null and role != ''">
+                AND u.role = #{role}
+            </if>
+            <if test="keyword != null and keyword != ''">
+                AND (u.real_name LIKE CONCAT('%', #{keyword}, '%')
+                OR u.username LIKE CONCAT('%', #{keyword}, '%')
+                OR u.user_no LIKE CONCAT('%', #{keyword}, '%'))
+            </if>
+            <if test="clazzId != null">
+                AND u.clazz_id = #{clazzId}
+            </if>
+            <if test="majorId != null">
+                AND c.major_id = #{majorId}
+            </if>
+        </where>
+    </select>
+
+    <insert id="insert" useGeneratedKeys="true" keyProperty="id">
+        INSERT INTO sys_user (username, password, real_name, role, user_no, gender, clazz_id, email, phone, status)
+        VALUES (#{username}, #{password}, #{realName}, #{role}, #{userNo}, #{gender}, #{clazzId}, #{email}, #{phone},
+                #{status})
+    </insert>
+
+    <update id="update">
+        UPDATE sys_user
+        <set>
+            <if test="realName != null">real_name = #{realName},</if>
+            <if test="userNo != null">user_no = #{userNo},</if>
+            <if test="gender != null">gender = #{gender},</if>
+            <if test="email != null">email = #{email},</if>
+            <if test="phone != null">phone = #{phone},</if>
+            <if test="status != null">status = #{status},</if>
+            clazz_id = #{clazzId}
+        </set>
+        WHERE id = #{id}
+    </update>
+
+    <update id="updatePassword">
+        UPDATE sys_user
+        SET password = #{password}
+        WHERE id = #{id}
+    </update>
+
+    <delete id="deleteById">
+        DELETE FROM sys_user WHERE id = #{id}
+    </delete>
+
+    <select id="countByRole" resultType="long">
+        SELECT COUNT(1) FROM sys_user WHERE role = #{role}
+    </select>
+
+    <select id="countByClazz" resultType="int">
+        SELECT COUNT(1) FROM sys_user WHERE clazz_id = #{clazzId}
+    </select>
+
+    <select id="selectStudentsByCourse" resultType="com.jxust.onlinehw.entity.User">
+        SELECT <include refid="baseColumns"/>
+        FROM enrollment e
+        JOIN sys_user u ON u.id = e.student_id
+        LEFT JOIN clazz c ON c.id = u.clazz_id
+        LEFT JOIN major m ON m.id = c.major_id
+        WHERE e.course_id = #{courseId}
+        ORDER BY u.user_no
+    </select>
+
+</mapper>

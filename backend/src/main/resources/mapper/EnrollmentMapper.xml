@@ -1,0 +1,39 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.jxust.onlinehw.mapper.EnrollmentMapper">
+
+    <insert id="insert" useGeneratedKeys="true" keyProperty="id">
+        INSERT INTO enrollment (course_id, student_id) VALUES (#{courseId}, #{studentId})
+    </insert>
+
+    <delete id="deleteByCourse">
+        DELETE FROM enrollment WHERE course_id = #{courseId}
+    </delete>
+
+    <delete id="deleteByCourseAndStudent">
+        DELETE FROM enrollment WHERE course_id = #{courseId} AND student_id = #{studentId}
+    </delete>
+
+    <select id="countByCourseAndStudent" resultType="int">
+        SELECT COUNT(1) FROM enrollment WHERE course_id = #{courseId} AND student_id = #{studentId}
+    </select>
+
+    <select id="countByCourse" resultType="int">
+        SELECT COUNT(1) FROM enrollment WHERE course_id = #{courseId}
+    </select>
+
+    <select id="selectByCourse" resultType="com.jxust.onlinehw.entity.Enrollment">
+        SELECT e.id, e.course_id, e.student_id, e.enrolled_at,
+               u.real_name AS studentName, u.user_no AS studentNo, c.class_name AS clazzName
+        FROM enrollment e
+        JOIN sys_user u ON u.id = e.student_id
+        LEFT JOIN clazz c ON c.id = u.clazz_id
+        WHERE e.course_id = #{courseId}
+        ORDER BY u.user_no
+    </select>
+
+    <select id="selectCourseIdsByStudent" resultType="long">
+        SELECT course_id FROM enrollment WHERE student_id = #{studentId}
+    </select>
+
+</mapper>

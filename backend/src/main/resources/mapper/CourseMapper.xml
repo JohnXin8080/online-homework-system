@@ -1,0 +1,87 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.jxust.onlinehw.mapper.CourseMapper">
+
+    <sql id="courseColumns">
+        c.id, c.course_code, c.course_name, c.credit, c.hours, c.term, c.teacher_id, c.intro, c.status, c.created_at,
+        t.real_name AS teacherName,
+        (SELECT GROUP_CONCAT(cl.class_name ORDER BY cl.id SEPARATOR '、')
+         FROM course_class cc JOIN clazz cl ON cl.id = cc.class_id WHERE cc.course_id = c.id) AS classNames,
+        (SELECT COUNT(1) FROM enrollment e WHERE e.course_id = c.id) AS studentCount,
+        (SELECT COUNT(1) FROM assignment a WHERE a.course_id = c.id) AS assignmentCount
+    </sql>
+
+    <select id="selectList" resultType="com.jxust.onlinehw.entity.Course">
+        SELECT <include refid="courseColumns"/>
+        FROM course c
+        JOIN sys_user t ON t.id = c.teacher_id
+        <where>
+            <if test="teacherId != null">
+                AND c.teacher_id = #{teacherId}
+            </if>
+            <if test="studentId != null">
+                AND EXISTS (SELECT 1 FROM enrollment e2 WHERE e2.course_id = c.id AND e2.student_id = #{studentId})
+            </if>
+            <if test="keyword != null and keyword != ''">
+                AND (c.course_name LIKE CONCAT('%', #{keyword}, '%')
+                OR c.course_code LIKE CONCAT('%', #{keyword}, '%')
+                OR t.real_name LIKE CONCAT('%', #{keyword}, '%'))
+            </if>
+            <if test="term != null and term != ''">
+                AND c.term = #{term}
+            </if>
+        </where>
+        ORDER BY c.id
+        LIMIT #{offset}, #{size}
+    </select>
+
+    <select id="countList" resultType="long">
+        SELECT COUNT(1)
+        FROM course c
+        JOIN sys_user t ON t.id = c.teacher_id
+        <where>
+            <if test="teacherId != null">
+                AND c.teacher_id = #{teacherId}
+            </if>
+            <if test="studentId != null">
+                AND EXISTS (SELECT 1 FROM enrollment e2 WHERE e2.course_id = c.id AND e2.student_id = #{studentId})
+            </if>
+            <if test="keyword != null and keyword != ''">
+                AND (c.course_name LIKE CONCAT('%', #{keyword}, '%')
+                OR c.course_code LIKE CONCAT('%', #{keyword}, '%')
+                OR t.real_name LIKE CONCAT('%', #{keyword}, '%'))
+            </if>
+            <if test="term != null and term != ''">
+                AND c.term = #{term}
+            </if>
+        </where>
+    </select>
+
+    <select id="findById" resultType="com.jxust.onlinehw.entity.Course">
+        SELECT <include refid="courseColumns"/>
+        FROM course c
+        JOIN sys_user t ON t.id = c.teacher_id
+        WHERE c.id = #{id}
+    </select>
+
+    <insert id="insert" useGeneratedKeys="true" keyProperty="id">
+        INSERT INTO course (course_code, course_name, credit, hours, term, teacher_id, intro, status)
+        VALUES (#{courseCode}, #{courseName}, #{credit}, #{hours}, #{term}, #{teacherId}, #{intro}, 1)
+    </insert>
+
+    <update id="update">
+        UPDATE course
+        SET course_code = #{courseCode}, course_name = #{courseName}, credit = #{credit},
+            hours = #{hours}, term = #{term}, teacher_id = #{teacherId}, intro = #{intro}
+        WHERE id = #{id}
+    </update>
+
+    <delete id="deleteById">
+        DELETE FROM course WHERE id = #{id}
+    </delete>
+
+    <select id="countAssignments" resultType="int">
+        SELECT COUNT(1) FROM assignment WHERE course_id = #{courseId}
+    </select>
+
+</mapper>

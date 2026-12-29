@@ -1,0 +1,156 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.jxust.onlinehw.mapper.SubmissionMapper">
+
+    <sql id="submissionColumns">
+        s.id, s.assignment_id, s.student_id, s.content, s.file_name, s.file_path, s.submit_time,
+        s.status, s.score, s.comment, s.grade_time, s.grader_id,
+        u.real_name AS studentName, u.user_no AS studentNo,
+        a.title AS assignmentTitle, a.full_score AS fullScore, c.course_name AS courseName
+    </sql>
+
+    <select id="findByAssignmentAndStudent" resultType="com.jxust.onlinehw.entity.Submission">
+        SELECT <include refid="submissionColumns"/>
+        FROM submission s
+        JOIN sys_user u ON u.id = s.student_id
+        JOIN assignment a ON a.id = s.assignment_id
+        JOIN course c ON c.id = a.course_id
+        WHERE s.assignment_id = #{assignmentId} AND s.student_id = #{studentId}
+    </select>
+
+    <select id="findById" resultType="com.jxust.onlinehw.entity.Submission">
+        SELECT <include refid="submissionColumns"/>
+        FROM submission s
+        JOIN sys_user u ON u.id = s.student_id
+        JOIN assignment a ON a.id = s.assignment_id
+        JOIN course c ON c.id = a.course_id
+        WHERE s.id = #{id}
+    </select>
+
+    <insert id="insert" useGeneratedKeys="true" keyProperty="id">
+        INSERT INTO submission (assignment_id, student_id, content, file_name, file_path, submit_time, status)
+        VALUES (#{assignmentId}, #{studentId}, #{content}, #{fileName}, #{filePath}, #{submitTime}, #{status})
+    </insert>
+
+    <update id="updateContent">
+        UPDATE submission
+        SET content = #{content}, file_name = #{fileName}, file_path = #{filePath},
+            submit_time = #{submitTime}, status = #{status}
+        WHERE id = #{id}
+    </update>
+
+    <update id="updateGrade">
+        UPDATE submission
+        SET score = #{score}, comment = #{comment}, status = #{status},
+            grade_time = NOW(), grader_id = #{graderId}
+        WHERE id = #{id}
+    </update>
+
+    <delete id="deleteById">
+        DELETE FROM submission WHERE id = #{id}
+    </delete>
+
+    <select id="selectByAssignment" resultType="com.jxust.onlinehw.entity.Submission">
+        SELECT <include refid="submissionColumns"/>
+        FROM submission s
+        JOIN sys_user u ON u.id = s.student_id
+        JOIN assignment a ON a.id = s.assignment_id
+        JOIN course c ON c.id = a.course_id
+        WHERE s.assignment_id = #{assignmentId}
+        <if test="status != null and status != ''">
+            AND s.status = #{status}
+        </if>
+        ORDER BY s.submit_time DESC
+    </select>
+
+    <select id="selectByStudent" resultType="com.jxust.onlinehw.entity.Submission">
+        SELECT <include refid="submissionColumns"/>
+        FROM submission s
+        JOIN sys_user u ON u.id = s.student_id
+        JOIN assignment a ON a.id = s.assignment_id
+        JOIN course c ON c.id = a.course_id
+        WHERE s.student_id = #{studentId}
+        <if test="status != null and status != ''">
+            AND s.status = #{status}
+        </if>
+        ORDER BY s.submit_time DESC
+        LIMIT #{offset}, #{size}
+    </select>
+
+    <select id="selectPendingByTeacher" resultType="com.jxust.onlinehw.entity.Submission">
+        SELECT <include refid="submissionColumns"/>
+        FROM submission s
+        JOIN sys_user u ON u.id = s.student_id
+        JOIN assignment a ON a.id = s.assignment_id
+        JOIN course c ON c.id = a.course_id
+        WHERE s.status = 'SUBMITTED' AND c.teacher_id = #{teacherId}
+        ORDER BY s.submit_time DESC
+    </select>
+
+    <select id="countByStudent" resultType="long">
+        SELECT COUNT(1) FROM submission
+        WHERE student_id = #{studentId}
+        <if test="status != null and status != ''">
+            AND status = #{status}
+        </if>
+    </select>
+
+    <select id="countByAssignment" resultType="long">
+        SELECT COUNT(1) FROM submission WHERE assignment_id = #{assignmentId}
+    </select>
+
+    <select id="countByCourseAndStudent" resultType="long">
+        SELECT COUNT(1)
+        FROM submission s
+        JOIN assignment a ON a.id = s.assignment_id
+        WHERE a.course_id = #{courseId} AND s.student_id = #{studentId}
+    </select>
+
+    <select id="countGradedByAssignment" resultType="long">
+        SELECT COUNT(1) FROM submission WHERE assignment_id = #{assignmentId} AND status = 'GRADED'
+    </select>
+
+    <select id="avgScoreByAssignment" resultType="java.math.BigDecimal">
+        SELECT ROUND(AVG(score), 1) FROM submission
+        WHERE assignment_id = #{assignmentId} AND score IS NOT NULL
+    </select>
+
+    <select id="avgScoreByCourse" resultType="java.math.BigDecimal">
+        SELECT ROUND(AVG(s.score), 1)
+        FROM submission s
+        JOIN assignment a ON a.id = s.assignment_id
+        WHERE a.course_id = #{courseId} AND s.score IS NOT NULL
+    </select>
+
+    <select id="countPendingByTeacher" resultType="long">
+        SELECT COUNT(1)
+        FROM submission s
+        JOIN assignment a ON a.id = s.assignment_id
+        JOIN course c ON c.id = a.course_id
+        WHERE s.status = 'SUBMITTED' AND c.teacher_id = #{teacherId}
+    </select>
+
+    <select id="countLateByAssignment" resultType="long">
+        SELECT COUNT(1)
+        FROM submission s
+        JOIN assignment a ON a.id = s.assignment_id
+        WHERE s.assignment_id = #{assignmentId} AND s.submit_time &gt; a.deadline
+    </select>
+
+    <select id="selectDistribution" resultType="com.jxust.onlinehw.dto.ScoreBucket">
+        SELECT CONCAT(
+                   CASE
+                       WHEN score &gt;= 90 THEN '90-100'
+                       WHEN score &gt;= 80 THEN '80-89'
+                       WHEN score &gt;= 70 THEN '70-79'
+                       WHEN score &gt;= 60 THEN '60-69'
+                       ELSE '60以下'
+                   END, '') AS `range`,
+               COUNT(1) AS `count`
+        FROM submission
+        WHERE assignment_id = #{assignmentId} AND score IS NOT NULL
+        GROUP BY `range`
+        ORDER BY `range` DESC
+    </select>
+
+</mapper>

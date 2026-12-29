@@ -1,0 +1,46 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.jxust.onlinehw.mapper.MajorMapper">
+
+    <select id="selectList" resultType="com.jxust.onlinehw.entity.Major">
+        SELECT m.id, m.college, m.major_code, m.major_name, m.description,
+               (SELECT COUNT(1) FROM clazz c WHERE c.major_id = m.id) AS classCount,
+               (SELECT COUNT(1) FROM sys_user u JOIN clazz c2 ON c2.id = u.clazz_id
+                 WHERE c2.major_id = m.id AND u.role = 'STUDENT') AS studentCount
+        FROM major m
+        <where>
+            <if test="keyword != null and keyword != ''">
+                AND (m.major_name LIKE CONCAT('%', #{keyword}, '%')
+                OR m.major_code LIKE CONCAT('%', #{keyword}, '%')
+                OR m.college LIKE CONCAT('%', #{keyword}, '%'))
+            </if>
+        </where>
+        ORDER BY m.id
+    </select>
+
+    <select id="findById" resultType="com.jxust.onlinehw.entity.Major">
+        SELECT id, college, major_code, major_name, description
+        FROM major WHERE id = #{id}
+    </select>
+
+    <insert id="insert" useGeneratedKeys="true" keyProperty="id">
+        INSERT INTO major (college, major_code, major_name, description)
+        VALUES (#{college}, #{majorCode}, #{majorName}, #{description})
+    </insert>
+
+    <update id="update">
+        UPDATE major
+        SET college = #{college}, major_code = #{majorCode},
+            major_name = #{majorName}, description = #{description}
+        WHERE id = #{id}
+    </update>
+
+    <delete id="deleteById">
+        DELETE FROM major WHERE id = #{id}
+    </delete>
+
+    <select id="countClasses" resultType="int">
+        SELECT COUNT(1) FROM clazz WHERE major_id = #{majorId}
+    </select>
+
+</mapper>

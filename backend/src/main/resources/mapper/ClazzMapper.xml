@@ -1,0 +1,52 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.jxust.onlinehw.mapper.ClazzMapper">
+
+    <select id="selectList" resultType="com.jxust.onlinehw.entity.Clazz">
+        SELECT c.id, c.class_name, c.grade, c.major_id, c.head_teacher_id,
+               m.major_name AS majorName, t.real_name AS headTeacherName,
+               (SELECT COUNT(1) FROM sys_user u WHERE u.clazz_id = c.id) AS studentCount
+        FROM clazz c
+        LEFT JOIN major m ON m.id = c.major_id
+        LEFT JOIN sys_user t ON t.id = c.head_teacher_id
+        <where>
+            <if test="keyword != null and keyword != ''">
+                AND (c.class_name LIKE CONCAT('%', #{keyword}, '%') OR m.major_name LIKE CONCAT('%', #{keyword}, '%'))
+            </if>
+            <if test="majorId != null">
+                AND c.major_id = #{majorId}
+            </if>
+        </where>
+        ORDER BY c.grade DESC, c.id
+    </select>
+
+    <select id="findById" resultType="com.jxust.onlinehw.entity.Clazz">
+        SELECT c.id, c.class_name, c.grade, c.major_id, c.head_teacher_id,
+               m.major_name AS majorName, t.real_name AS headTeacherName
+        FROM clazz c
+        LEFT JOIN major m ON m.id = c.major_id
+        LEFT JOIN sys_user t ON t.id = c.head_teacher_id
+        WHERE c.id = #{id}
+    </select>
+
+    <insert id="insert" useGeneratedKeys="true" keyProperty="id">
+        INSERT INTO clazz (class_name, grade, major_id, head_teacher_id)
+        VALUES (#{className}, #{grade}, #{majorId}, #{headTeacherId})
+    </insert>
+
+    <update id="update">
+        UPDATE clazz
+        SET class_name = #{className}, grade = #{grade},
+            major_id = #{majorId}, head_teacher_id = #{headTeacherId}
+        WHERE id = #{id}
+    </update>
+
+    <delete id="deleteById">
+        DELETE FROM clazz WHERE id = #{id}
+    </delete>
+
+    <select id="countStudents" resultType="int">
+        SELECT COUNT(1) FROM sys_user WHERE clazz_id = #{clazzId}
+    </select>
+
+</mapper>

@@ -1,0 +1,112 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.jxust.onlinehw.mapper.AssignmentMapper">
+
+    <sql id="assignmentColumns">
+        a.id, a.course_id, a.title, a.content, a.attachment_name, a.attachment_path, a.full_score,
+        a.publish_time, a.deadline, a.status, a.created_by, a.created_at,
+        c.course_name AS courseName, t.real_name AS teacherName,
+        (SELECT COUNT(1) FROM enrollment e WHERE e.course_id = a.course_id) AS totalCount,
+        (SELECT COUNT(1) FROM submission s WHERE s.assignment_id = a.id) AS submittedCount,
+        (SELECT COUNT(1) FROM submission s2 WHERE s2.assignment_id = a.id AND s2.status = 'GRADED') AS gradedCount,
+        ms.status AS myStatus, ms.score AS myScore
+    </sql>
+
+    <select id="selectList" resultType="com.jxust.onlinehw.entity.Assignment">
+        SELECT <include refid="assignmentColumns"/>
+        FROM assignment a
+        JOIN course c ON c.id = a.course_id
+        JOIN sys_user t ON t.id = c.teacher_id
+        LEFT JOIN submission ms ON ms.assignment_id = a.id AND ms.student_id = #{studentId}
+        <where>
+            <if test="courseId != null">
+                AND a.course_id = #{courseId}
+            </if>
+            <if test="teacherId != null">
+                AND c.teacher_id = #{teacherId}
+            </if>
+            <if test="studentId != null">
+                AND a.status &lt;&gt; 'DRAFT'
+                AND EXISTS (SELECT 1 FROM enrollment e2 WHERE e2.course_id = a.course_id AND e2.student_id = #{studentId})
+            </if>
+            <if test="status != null and status != ''">
+                AND a.status = #{status}
+            </if>
+            <if test="keyword != null and keyword != ''">
+                AND (a.title LIKE CONCAT('%', #{keyword}, '%') OR c.course_name LIKE CONCAT('%', #{keyword}, '%'))
+            </if>
+        </where>
+        ORDER BY a.status ASC, a.deadline DESC, a.id DESC
+        LIMIT #{offset}, #{size}
+    </select>
+
+    <select id="countList" resultType="long">
+        SELECT COUNT(1)
+        FROM assignment a
+        JOIN course c ON c.id = a.course_id
+        <where>
+            <if test="courseId != null">
+                AND a.course_id = #{courseId}
+            </if>
+            <if test="teacherId != null">
+                AND c.teacher_id = #{teacherId}
+            </if>
+            <if test="studentId != null">
+                AND a.status &lt;&gt; 'DRAFT'
+                AND EXISTS (SELECT 1 FROM enrollment e2 WHERE e2.course_id = a.course_id AND e2.student_id = #{studentId})
+            </if>
+            <if test="status != null and status != ''">
+                AND a.status = #{status}
+            </if>
+            <if test="keyword != null and keyword != ''">
+                AND (a.title LIKE CONCAT('%', #{keyword}, '%') OR c.course_name LIKE CONCAT('%', #{keyword}, '%'))
+            </if>
+        </where>
+    </select>
+
+    <select id="findById" resultType="com.jxust.onlinehw.entity.Assignment">
+        SELECT <include refid="assignmentColumns"/>
+        FROM assignment a
+        JOIN course c ON c.id = a.course_id
+        JOIN sys_user t ON t.id = c.teacher_id
+        LEFT JOIN submission ms ON ms.assignment_id = a.id AND ms.student_id = #{studentId}
+        WHERE a.id = #{id}
+    </select>
+
+    <insert id="insert" useGeneratedKeys="true" keyProperty="id">
+        INSERT INTO assignment (course_id, title, content, attachment_name, attachment_path, full_score,
+                                publish_time, deadline, status, created_by)
+        VALUES (#{courseId}, #{title}, #{content}, #{attachmentName}, #{attachmentPath}, #{fullScore},
+                #{publishTime}, #{deadline}, #{status}, #{createdBy})
+    </insert>
+
+    <update id="update">
+        UPDATE assignment
+        SET title = #{title}, content = #{content}, full_score = #{fullScore}, deadline = #{deadline},
+            attachment_name = #{attachmentName}, attachment_path = #{attachmentPath}
+        WHERE id = #{id}
+    </update>
+
+    <update id="updateStatus">
+        UPDATE assignment
+        SET status = #{status}
+        <if test="publishTime != null">
+            , publish_time = #{publishTime}
+        </if>
+        WHERE id = #{id}
+    </update>
+
+    <delete id="deleteById">
+        DELETE FROM assignment WHERE id = #{id}
+    </delete>
+
+    <select id="countByCourse" resultType="int">
+        SELECT COUNT(1) FROM assignment WHERE course_id = #{courseId}
+    </select>
+
+    <update id="closeExpired">
+        UPDATE assignment SET status = 'CLOSED'
+        WHERE status = 'PUBLISHED' AND deadline &lt; #{now}
+    </update>
+
+</mapper>
