@@ -13,6 +13,8 @@ public class Assignment {
     private Long id;
     /** 课程 */
     private Long courseId;
+    /** 作业类型：CHOICE 选择 / TRUE_FALSE 判断 / FILL 填空 / SHORT_ANSWER 简答 / PROGRAM 程序题 */
+    private String assignmentType;
     /** 标题 */
     private String title;
     /** 作业要求 */
@@ -65,6 +67,14 @@ public class Assignment {
 
     public void setCourseId(Long courseId) {
         this.courseId = courseId;
+    }
+
+    public String getAssignmentType() {
+        return assignmentType;
+    }
+
+    public void setAssignmentType(String assignmentType) {
+        this.assignmentType = assignmentType;
     }
 
     public String getTitle() {

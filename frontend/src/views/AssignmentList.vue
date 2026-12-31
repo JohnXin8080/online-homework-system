@@ -23,6 +23,11 @@
         </template>
       </el-table-column>
       <el-table-column prop="courseName" label="课程" width="160" show-overflow-tooltip />
+      <el-table-column label="类型" width="95" align="center">
+        <template #default="{ row }">
+          <el-tag size="small" :type="typeTag(row.assignmentType)">{{ typeText(row.assignmentType) }}</el-tag>
+        </template>
+      </el-table-column>
       <el-table-column label="截止时间" width="165">
         <template #default="{ row }">{{ row.deadline }}</template>
       </el-table-column>
@@ -70,6 +75,11 @@
         <el-form-item label="所属课程" prop="courseId">
           <el-select v-model="form.courseId" placeholder="请选择课程" style="width: 100%">
             <el-option v-for="c in courses" :key="c.id" :label="`${c.courseName}（${c.term}）`" :value="c.id" />
+          </el-select>
+        </el-form-item>
+        <el-form-item label="作业类型" prop="assignmentType">
+          <el-select v-model="form.assignmentType" placeholder="请选择作业类型" style="width: 100%">
+            <el-option v-for="t in typeOptions" :key="t.value" :label="t.label" :value="t.value" />
           </el-select>
         </el-form-item>
         <el-form-item label="作业标题" prop="title">
@@ -124,13 +134,24 @@ const dialogVisible = ref(false)
 const formRef = ref()
 
 const query = reactive({ courseId: null, status: '', keyword: '', page: 1, size: 10 })
-const form = reactive({ courseId: null, title: '', content: '', fullScore: 100, deadline: '' })
+const form = reactive({ courseId: null, assignmentType: 'SHORT_ANSWER', title: '', content: '', fullScore: 100, deadline: '' })
 const rules = {
   courseId: [{ required: true, message: '请选择课程', trigger: 'change' }],
+  assignmentType: [{ required: true, message: '请选择作业类型', trigger: 'change' }],
   title: [{ required: true, message: '请输入作业标题', trigger: 'blur' }],
   content: [{ required: true, message: '请输入作业要求', trigger: 'blur' }],
   deadline: [{ required: true, message: '请选择截止时间', trigger: 'change' }]
 }
+
+const typeOptions = [
+  { value: 'CHOICE', label: '选择题' },
+  { value: 'TRUE_FALSE', label: '判断题' },
+  { value: 'FILL', label: '填空题' },
+  { value: 'SHORT_ANSWER', label: '简答题' },
+  { value: 'PROGRAM', label: '程序题' }
+]
+const typeText = (t) => typeOptions.find((o) => o.value === t)?.label || '简答题'
+const typeTag = (t) => ({ CHOICE: 'primary', TRUE_FALSE: 'success', FILL: 'warning', PROGRAM: 'danger' }[t] || 'info')
 
 const statusText = (s) => ({ DRAFT: '草稿', PUBLISHED: '进行中', CLOSED: '已截止' }[s] || s)
 const statusType = (s) => ({ DRAFT: 'info', PUBLISHED: 'success', CLOSED: 'warning' }[s] || 'info')
@@ -147,7 +168,7 @@ const load = async () => {
 }
 
 const openDialog = () => {
-  Object.assign(form, { courseId: query.courseId || null, title: '', content: '', fullScore: 100, deadline: '' })
+  Object.assign(form, { courseId: query.courseId || null, assignmentType: 'SHORT_ANSWER', title: '', content: '', fullScore: 100, deadline: '' })
   dialogVisible.value = true
 }
 

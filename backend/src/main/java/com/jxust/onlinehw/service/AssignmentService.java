@@ -62,6 +62,7 @@ public class AssignmentService {
         }
         Assignment assignment = new Assignment();
         assignment.setCourseId(request.getCourseId());
+        assignment.setAssignmentType(normalizeType(request.getAssignmentType()));
         assignment.setTitle(request.getTitle());
         assignment.setContent(request.getContent());
         assignment.setFullScore(request.getFullScore() == null || request.getFullScore() <= 0 ? 100 : request.getFullScore());
@@ -87,6 +88,7 @@ public class AssignmentService {
         }
         Assignment patch = new Assignment();
         patch.setId(id);
+        patch.setAssignmentType(request.getAssignmentType() == null ? exist.getAssignmentType() : normalizeType(request.getAssignmentType()));
         patch.setTitle(StringUtils.hasText(request.getTitle()) ? request.getTitle() : exist.getTitle());
         patch.setContent(StringUtils.hasText(request.getContent()) ? request.getContent() : exist.getContent());
         patch.setFullScore(request.getFullScore() == null ? exist.getFullScore() : request.getFullScore());
@@ -240,12 +242,13 @@ public class AssignmentService {
         courseService.requireManageable(assignment.getCourseId());
         List<Submission> list = submissionMapper.selectByAssignment(assignmentId, null);
         StringBuilder sb = new StringBuilder();
-        sb.append("学号,姓名,作业标题,课程,提交时间,状态,得分,满分,评语\n");
+        sb.append("学号,姓名,作业标题,课程,作业类型,提交时间,状态,得分,满分,评语\n");
         for (Submission s : list) {
             sb.append(csv(s.getStudentNo())).append(',')
                     .append(csv(s.getStudentName())).append(',')
                     .append(csv(assignment.getTitle())).append(',')
                     .append(csv(assignment.getCourseName())).append(',')
+                    .append(typeText(assignment.getAssignmentType())).append(',')
                     .append(s.getSubmitTime() == null ? "" : s.getSubmitTime().toString().replace('T', ' ')).append(',')
                     .append(statusText(s.getStatus())).append(',')
                     .append(s.getScore() == null ? "" : s.getScore().toPlainString()).append(',')
@@ -253,6 +256,40 @@ public class AssignmentService {
                     .append(csv(s.getComment())).append('\n');
         }
         return sb.toString();
+    }
+
+    /** 作业类型白名单：选择题 / 判断题 / 填空题 / 简答题 / 程序题 */
+    private static final java.util.Set<String> ASSIGNMENT_TYPES =
+            java.util.Set.of("CHOICE", "TRUE_FALSE", "FILL", "SHORT_ANSWER", "PROGRAM");
+
+    /**
+     * 校验并规整作业类型，未传时默认简答题
+     */
+    private String normalizeType(String type) {
+        if (!StringUtils.hasText(type)) {
+            return "SHORT_ANSWER";
+        }
+        String value = type.trim().toUpperCase(java.util.Locale.ROOT);
+        if (!ASSIGNMENT_TYPES.contains(value)) {
+            throw new BizException(400, "作业类型不合法，仅支持 CHOICE/TRUE_FALSE/FILL/SHORT_ANSWER/PROGRAM");
+        }
+        return value;
+    }
+
+    /**
+     * 作业类型编码转中文
+     */
+    private String typeText(String type) {
+        if (type == null) {
+            return "";
+        }
+        return switch (type) {
+            case "CHOICE" -> "选择题";
+            case "TRUE_FALSE" -> "判断题";
+            case "FILL" -> "填空题";
+            case "PROGRAM" -> "程序题";
+            default -> "简答题";
+        };
     }
 
     private String statusText(String status) {

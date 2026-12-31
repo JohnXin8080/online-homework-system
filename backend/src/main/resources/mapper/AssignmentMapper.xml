@@ -3,7 +3,7 @@
 <mapper namespace="com.jxust.onlinehw.mapper.AssignmentMapper">
 
     <sql id="assignmentColumns">
-        a.id, a.course_id, a.title, a.content, a.attachment_name, a.attachment_path, a.full_score,
+        a.id, a.course_id, a.assignment_type, a.title, a.content, a.attachment_name, a.attachment_path, a.full_score,
         a.publish_time, a.deadline, a.status, a.created_by, a.created_at,
         c.course_name AS courseName, t.real_name AS teacherName,
         (SELECT COUNT(1) FROM enrollment e WHERE e.course_id = a.course_id) AS totalCount,
@@ -74,15 +74,15 @@
     </select>
 
     <insert id="insert" useGeneratedKeys="true" keyProperty="id">
-        INSERT INTO assignment (course_id, title, content, attachment_name, attachment_path, full_score,
+        INSERT INTO assignment (course_id, assignment_type, title, content, attachment_name, attachment_path, full_score,
                                 publish_time, deadline, status, created_by)
-        VALUES (#{courseId}, #{title}, #{content}, #{attachmentName}, #{attachmentPath}, #{fullScore},
+        VALUES (#{courseId}, #{assignmentType}, #{title}, #{content}, #{attachmentName}, #{attachmentPath}, #{fullScore},
                 #{publishTime}, #{deadline}, #{status}, #{createdBy})
     </insert>
 
     <update id="update">
         UPDATE assignment
-        SET title = #{title}, content = #{content}, full_score = #{fullScore}, deadline = #{deadline},
+        SET title = #{title}, assignment_type = #{assignmentType}, content = #{content}, full_score = #{fullScore}, deadline = #{deadline},
             attachment_name = #{attachmentName}, attachment_path = #{attachmentPath}
         WHERE id = #{id}
     </update>

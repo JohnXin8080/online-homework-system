@@ -6,6 +6,7 @@
           <h3 class="page-title">{{ assignment.title }}</h3>
           <div class="meta">
             <span>课程：{{ assignment.courseName }}</span>
+            <span>类型：{{ typeText(assignment.assignmentType) }}</span>
             <span>教师：{{ assignment.teacherName }}</span>
             <span>满分：{{ assignment.fullScore }}</span>
             <span>截止：{{ assignment.deadline }}</span>
@@ -189,6 +190,7 @@ const uploadHeaders = computed(() => ({ Authorization: `Bearer ${localStorage.ge
 
 const statusText = (s) => ({ DRAFT: '草稿', PUBLISHED: '进行中', CLOSED: '已截止' }[s] || s)
 const statusType = (s) => ({ DRAFT: 'info', PUBLISHED: 'success', CLOSED: 'warning' }[s] || 'info')
+const typeText = (t) => ({ CHOICE: '选择题', TRUE_FALSE: '判断题', FILL: '填空题', SHORT_ANSWER: '简答题', PROGRAM: '程序题' }[t] || '简答题')
 const subStatusText = (s) => ({ SUBMITTED: '已提交', GRADED: '已批改', RETURNED: '已退回' }[s] || s)
 
 const canSubmit = computed(() => {

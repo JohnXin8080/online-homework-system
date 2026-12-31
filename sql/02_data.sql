@@ -453,3 +453,12 @@ INSERT INTO notice (id, title, content, course_id, publisher_id, top, created_at
 (6, '计算机网络实验三提交截止时间调整', '应多数同学要求，Socket 网络编程实验的截止时间延长至 12 月 24 日 23:59，请尚未提交的同学抓紧时间。', 4, 5, 0, '2026-12-20 11:15:00');
 
 -- 数据装载完成
+
+-- -------------------------------------------------------------
+-- 12. 作业类型初始化（选择题 / 判断题 / 填空题 / 简答题 / 程序题）
+-- -------------------------------------------------------------
+UPDATE assignment SET assignment_type = 'PROGRAM' WHERE id IN (1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 14, 15, 16, 17, 18);
+UPDATE assignment SET assignment_type = 'SHORT_ANSWER' WHERE id = 12;
+UPDATE assignment SET assignment_type = 'FILL' WHERE id = 13;
+UPDATE assignment SET assignment_type = 'CHOICE' WHERE id = 19;
+UPDATE assignment SET assignment_type = 'TRUE_FALSE' WHERE id = 20;

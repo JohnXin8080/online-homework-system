@@ -120,6 +120,7 @@ DROP TABLE IF EXISTS assignment;
 CREATE TABLE assignment (
     id              BIGINT       NOT NULL AUTO_INCREMENT COMMENT '主键',
     course_id       BIGINT       NOT NULL COMMENT '所属课程',
+    assignment_type VARCHAR(20)  NOT NULL DEFAULT 'SHORT_ANSWER' COMMENT '作业类型：CHOICE选择/TRUE_FALSE判断/FILL填空/SHORT_ANSWER简答/PROGRAM程序题',
     title           VARCHAR(120) NOT NULL COMMENT '作业标题',
     content         TEXT         NOT NULL COMMENT '作业要求',
     attachment_name VARCHAR(120) DEFAULT NULL COMMENT '附件原始文件名',
