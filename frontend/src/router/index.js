@@ -17,6 +17,7 @@ const routes = [
       { path: 'courses/:id', name: 'courseDetail', component: () => import('../views/CourseDetail.vue'), meta: { title: '课程详情' } },
       { path: 'assignments', name: 'assignments', component: () => import('../views/AssignmentList.vue'), meta: { title: '作业管理' } },
       { path: 'assignments/:id', name: 'assignmentDetail', component: () => import('../views/AssignmentDetail.vue'), meta: { title: '作业详情' } },
+      { path: 'questions', name: 'questions', component: () => import('../views/QuestionList.vue'), meta: { title: '题库管理', roles: ['TEACHER', 'ADMIN'] } },
       { path: 'grading', name: 'grading', component: () => import('../views/Grading.vue'), meta: { title: '作业批改', roles: ['TEACHER', 'ADMIN'] } },
       { path: 'my-submissions', name: 'mySubmissions', component: () => import('../views/MySubmissions.vue'), meta: { title: '我的提交', roles: ['STUDENT'] } },
       { path: 'notices', name: 'notices', component: () => import('../views/NoticeList.vue'), meta: { title: '通知公告' } },

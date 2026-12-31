@@ -177,3 +177,24 @@ CREATE TABLE notice (
     KEY idx_notice_course (course_id),
     CONSTRAINT fk_notice_course FOREIGN KEY (course_id) REFERENCES course (id) ON DELETE CASCADE
 ) ENGINE = InnoDB DEFAULT CHARSET = utf8mb4 COMMENT = '公告表';
+
+-- -------------------------------------------------------------
+-- 10. 题库表
+-- -------------------------------------------------------------
+DROP TABLE IF EXISTS question;
+CREATE TABLE question (
+    id            BIGINT       NOT NULL AUTO_INCREMENT COMMENT '主键',
+    course_id     BIGINT       NOT NULL COMMENT '所属课程',
+    question_type VARCHAR(20)  NOT NULL COMMENT '题目类型：CHOICE选择/TRUE_FALSE判断/FILL填空/SHORT_ANSWER简答/PROGRAM程序题',
+    stem          TEXT         NOT NULL COMMENT '题干',
+    options       TEXT         DEFAULT NULL COMMENT '选项（JSON 数组，仅选择题使用）',
+    answer        TEXT         DEFAULT NULL COMMENT '参考答案',
+    analysis      VARCHAR(500) DEFAULT NULL COMMENT '解析',
+    score         INT          NOT NULL DEFAULT 5 COMMENT '本题分值',
+    created_by    BIGINT       NOT NULL COMMENT '创建人',
+    created_at    DATETIME     NOT NULL DEFAULT CURRENT_TIMESTAMP COMMENT '创建时间',
+    PRIMARY KEY (id),
+    KEY idx_q_course (course_id),
+    KEY idx_q_type (question_type),
+    CONSTRAINT fk_q_course FOREIGN KEY (course_id) REFERENCES course (id) ON DELETE CASCADE
+) ENGINE = InnoDB DEFAULT CHARSET = utf8mb4 COMMENT = '题库表';

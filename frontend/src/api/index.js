@@ -49,6 +49,13 @@ export const mySubmissions = (params) => request.get('/my/submissions', { params
 export const gradeSubmission = (id, data) => request.put(`/submissions/${id}/grade`, data)
 export const returnSubmission = (id, data) => request.put(`/submissions/${id}/return`, data)
 
+/* ---------- 题库 ---------- */
+export const pageQuestions = (params) => request.get('/questions', { params })
+export const getQuestion = (id) => request.get(`/questions/${id}`)
+export const createQuestion = (data) => request.post('/questions', data)
+export const updateQuestion = (id, data) => request.put(`/questions/${id}`, data)
+export const deleteQuestion = (id) => request.delete(`/questions/${id}`)
+
 /* ---------- 公告 ---------- */
 export const pageNotices = (params) => request.get('/notices', { params })
 export const latestNotices = (limit = 5) => request.get('/notices/latest', { params: { limit } })

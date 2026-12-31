@@ -72,6 +72,7 @@ const allMenus = [
   { path: '/dashboard', title: '工作台', icon: 'HomeFilled' },
   { path: '/courses', title: '课程管理', icon: 'Reading' },
   { path: '/assignments', title: '作业管理', icon: 'Document' },
+  { path: '/questions', title: '题库管理', icon: 'Collection', roles: ['TEACHER', 'ADMIN'] },
   { path: '/grading', title: '作业批改', icon: 'EditPen', roles: ['TEACHER', 'ADMIN'] },
   { path: '/my-submissions', title: '我的提交', icon: 'Finished', roles: ['STUDENT'] },
   { path: '/notices', title: '通知公告', icon: 'Bell' },

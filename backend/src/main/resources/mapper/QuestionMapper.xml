@@ -1,0 +1,66 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.jxust.onlinehw.mapper.QuestionMapper">
+
+    <sql id="questionColumns">
+        q.id, q.course_id, q.question_type, q.stem, q.options, q.answer, q.analysis, q.score,
+        q.created_by, q.created_at, c.course_name AS courseName
+    </sql>
+
+    <sql id="questionWhere">
+        <where>
+            <if test="courseId != null">
+                AND q.course_id = #{courseId}
+            </if>
+            <if test="teacherId != null">
+                AND c.teacher_id = #{teacherId}
+            </if>
+            <if test="questionType != null and questionType != ''">
+                AND q.question_type = #{questionType}
+            </if>
+            <if test="keyword != null and keyword != ''">
+                AND (q.stem LIKE CONCAT('%', #{keyword}, '%') OR c.course_name LIKE CONCAT('%', #{keyword}, '%'))
+            </if>
+        </where>
+    </sql>
+
+    <select id="selectList" resultType="com.jxust.onlinehw.entity.Question">
+        SELECT <include refid="questionColumns"/>
+        FROM question q
+        JOIN course c ON c.id = q.course_id
+        <include refid="questionWhere"/>
+        ORDER BY q.id DESC
+        LIMIT #{offset}, #{size}
+    </select>
+
+    <select id="countList" resultType="long">
+        SELECT COUNT(1)
+        FROM question q
+        JOIN course c ON c.id = q.course_id
+        <include refid="questionWhere"/>
+    </select>
+
+    <select id="findById" resultType="com.jxust.onlinehw.entity.Question">
+        SELECT <include refid="questionColumns"/>
+        FROM question q
+        JOIN course c ON c.id = q.course_id
+        WHERE q.id = #{id}
+    </select>
+
+    <insert id="insert" useGeneratedKeys="true" keyProperty="id">
+        INSERT INTO question (course_id, question_type, stem, options, answer, analysis, score, created_by)
+        VALUES (#{courseId}, #{questionType}, #{stem}, #{options}, #{answer}, #{analysis}, #{score}, #{createdBy})
+    </insert>
+
+    <update id="update">
+        UPDATE question
+        SET course_id = #{courseId}, question_type = #{questionType}, stem = #{stem}, options = #{options},
+            answer = #{answer}, analysis = #{analysis}, score = #{score}
+        WHERE id = #{id}
+    </update>
+
+    <delete id="deleteById">
+        DELETE FROM question WHERE id = #{id}
+    </delete>
+
+</mapper>
